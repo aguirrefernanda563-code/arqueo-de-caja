@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operación Caja Bajo Sospecha</title>
+<style>
+  :root {
+    --verde: #16a34a;
+    --verde-bg: #dcfce7;
+    --amarillo: #ca8a04;
+    --amarillo-bg: #fef9c3;
+    --rojo: #dc2626;
+    --rojo-bg: #fee2e2;
+    --azul: #1d4ed8;
+    --gris: #64748b;
+    --borde: #e2e8f0;
+    --fondo: #f8fafc;
+    --blanco: #ffffff;
+    --texto: #1e293b;
+    --sombra: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: var(--fondo);
+    color: var(--texto);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .encabezado {
+    background: #0f172a;
+    color: #f8fafc;
+    text-align: center;
+    padding: 28px 20px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .encabezado::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      45deg, transparent, transparent 10px,
+      rgba(255,255,255,0.02) 10px, rgba(255,255,255,0.02) 20px
+    );
+  }
+  .encabezado h1 {
+    font-size: 1.9rem;
+    letter-spacing: 1px;
+    font-weight: 700;
+    position: relative;
+  }
+  .encabezado .subtitulo {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    margin-top: 4px;
+    font-style: italic;
+    position: relative;
+  }
+  .contenedor { max-width: 820px; margin: 0 auto; padding: 24px 16px; }
+  .tarjeta {
+    background: var(--blanco);
+    border-radius: 10px;
+    border: 1px solid var(--borde);
+    box-shadow: var(--sombra);
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+  .tarjeta h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+    color: #0f172a;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #0f172a;
+  }
+  /* Pantalla inicial */
+  #pantallaInicio {
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .inicio-box {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+    padding: 40px 48px;
+    text-align: center;
+    max-width: 420px;
+    width: 100%;
+  }
+  .inicio-box .icono { font-size: 3rem; margin-bottom: 12px; }
+  .inicio-box h2 { font-size: 1.3rem; margin-bottom: 6px; color: #0f172a; }
+  .inicio-box p { color: var(--gris); font-size: 0.9rem; margin-bottom: 22px; }
+  label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.9rem; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%;
+    padding: 8px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--texto);
+    background: #f8fafc;
+    transition: border 0.2s;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--azul);
+    background: #fff;
+  }
+  input[type="number"] { text-align: right; }
+  .btn {
+    display: inline-block;
+    padding: 10px 22px;
+    border-radius: 7px;
+    border: none;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    font-family: inherit;
+  }
+  .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn-primario { background: #0f172a; color: #f8fafc; }
+  .btn-verde { background: var(--verde); color: #fff; }
+  .btn-rojo { background: var(--rojo); color: #fff; }
+  .btn-azul { background: var(--azul); color: #fff; }
+  .btn-gris { background: #e2e8f0; color: var(--texto); }
+  .btn-sm { padding: 5px 13px; font-size: 0.82rem; }
+  /* Roles */
+  .roles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .rol-item {
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 10px 12px;
+    text-align: center;
+    border: 1px solid var(--borde);
+  }
+  .rol-item .emoji { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+  .rol-item strong { font-size: 0.85rem; display: block; color: #0f172a; }
+  .rol-item span { font-size: 0.78rem; color: var(--gris); }
+  /* Instrucciones */
+  .instrucciones-lista { list-style: none; }
+  .instrucciones-lista li {
+    padding: 5px 0 5px 22px;
+    position: relative;
+    font-size: 0.9rem;
+    color: #334155;
+  }
+  .instrucciones-lista li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--azul);
+    font-weight: bold;
+  }
+  .tiempo-badge {
+    display: inline-block;
+    background: #0f172a;
+    color: #facc15;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-top: 10px;
+  }
+  /* Denominaciones */
+  .denom-tabla { width: 100%; border-collapse: collapse; }
+  .denom-tabla th { background: #f1f5f9; font-size: 0.82rem; text-transform: uppercase; padding: 7px 10px; text-align: left; }
+  .denom-tabla td { padding: 5px 8px; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
+  .denom-tabla td:last-child { text-align: right; font-weight: 600; color: var(--azul); }
+  .denom-tabla tfoot td { font-weight: 700; background: #f8fafc; border-top: 2px solid #0f172a; padding: 9px 8px; }
+  .denom-separador td { background: #f8fafc; font-size: 0.78rem; color: var(--gris); font-style: italic; padding: 4px 8px; }
+  /* Comprobantes */
+  .comp-tabla { width: 100%; border-collapse: collapse; }
+  .comp-tabla th { background: #f1f5f9; font-size: 0.82rem; text-transform: uppercase; padding: 7px 10px; text-align: left; }
+  .comp-tabla td { padding: 5px 6px; border-bottom: 1px solid #f1f5f9; }
+  .comp-tabla td select, .comp-tabla td input { margin: 0; }
+  /* Resumen */
+  .resumen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .resumen-item { background: #f1f5f9; border-radius: 8px; padding: 12px 14px; }
+  .resumen-item .etiqueta { font-size: 0.78rem; text-transform: uppercase; color: var(--gris); margin-bottom: 3px; }
+  .resumen-item .valor { font-size: 1.3rem; font-weight: 700; color: #0f172a; }
+  /* Resultado arqueo */
+  .resultado-arqueo {
+    border-radius: 10px;
+    padding: 16px 20px;
+    text-align: center;
+    margin-top: 14px;
+    border: 2px solid;
+  }
+  .resultado-arqueo.cuadrada { background: var(--verde-bg); border-color: var(--verde); color: var(--verde); }
+  .resultado-arqueo.sobrante { background: var(--amarillo-bg); border-color: var(--amarillo); color: var(--amarillo); }
+  .resultado-arqueo.faltante { background: var(--rojo-bg); border-color: var(--rojo); color: var(--rojo); }
+  .resultado-arqueo .icono-resultado { font-size: 2rem; display: block; margin-bottom: 6px; }
+  .resultado-arqueo .texto-resultado { font-size: 1.1rem; font-weight: 700; }
+  .resultado-arqueo .diferencia { font-size: 0.9rem; margin-top: 4px; }
+  /* Checklist */
+  .check-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--borde); flex-wrap: wrap; gap: 8px; }
+  .check-item:last-child { border-bottom: none; }
+  .check-pregunta { font-size: 0.9rem; flex: 1; min-width: 180px; }
+  .check-opciones { display: flex; gap: 6px; }
+  .check-opciones label { margin: 0; font-weight: normal; font-size: 0.85rem; display: flex; align-items: center; gap: 3px; cursor: pointer; }
+  .check-opciones input[type="radio"] { cursor: pointer; }
+  /* Informe */
+  #informe { display: none; }
+  #informe.visible { display: block; }
+  .informe-contenido { background: var(--blanco); border: 2px solid #0f172a; border-radius: 10px; padding: 28px; }
+  .informe-contenido h3 { font-size: 1.1rem; text-transform: uppercase; border-bottom: 1px solid var(--borde); padding-bottom: 6px; margin: 16px 0 10px; color: #0f172a; }
+  .informe-fila { display: flex; justify-content: space-between; padding: 5px 0; font-size: 0.92rem; border-bottom: 1px dashed #e2e8f0; }
+  .informe-fila:last-child { border-bottom: none; }
+  .informe-valor { font-weight: 700; }
+  .informe-encabezado { text-align: center; margin-bottom: 18px; }
+  .informe-encabezado h2 { font-size: 1.4rem; }
+  .informe-encabezado p { color: var(--gris); font-size: 0.85rem; }
+  .conclusion-box { background: #f8fafc; border-left: 4px solid #0f172a; padding: 12px 14px; border-radius: 0 8px 8px 0; font-style: italic; margin-top: 8px; font-size: 0.9rem; }
+  .botones-finales { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  @media print {
+    body * { visibility: hidden; }
+    #informe, #informe * { visibility: visible; }
+    #informe { position: absolute; top: 0; left: 0; width: 100%; }
+    .botones-finales { display: none; }
+  }
+  /* Fila saldo inicial */
+  .saldo-fila { display: flex; align-items: center; gap: 12px; }
+  .saldo-fila label { margin: 0; white-space: nowrap; }
+  .saldo-fila input { max-width: 160px; }
+  /* Totales comprobantes */
+  .totales-comp { display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+  .total-comp-item { flex: 1; min-width: 140px; background: #f1f5f9; border-radius: 8px; padding: 10px 14px; text-align: center; }
+  .total-comp-item .etq { font-size: 0.78rem; text-transform: uppercase; color: var(--gris); }
+  .total-comp-item .val { font-size: 1.1rem; font-weight: 700; }
+  .val-ingreso { color: var(--verde); }
+  .val-egreso { color: var(--rojo); }
+</style>
+</head>
+<body>
+
+<div class="encabezado">
+  <h1>🔍 Operación Caja Bajo Sospecha</h1>
+  <div class="subtitulo">Actividad de Arqueo de Caja — Trabajo en Equipo</div>
+</div>
+
+<!-- PANTALLA INICIAL -->
+<div class="contenedor" id="pantallaInicio">
+  <div class="inicio-box">
+    <span class="icono">💼</span>
+    <h2>Bienvenidos al Operativo</h2>
+    <p>Su grupo tiene 10 minutos para cuadrar la caja y detectar irregularidades.</p>
+    <div style="margin-bottom:20px; text-align:left;">
+      <label for="numGrupo">Número de grupo</label>
+      <input type="number" id="numGrupo" placeholder="Ej: 3" min="1" style="text-align:center; font-size:1.2rem; padding:10px;">
+    </div>
+    <button class="btn btn-primario" onclick="iniciarActividad()" style="width:100%; padding:12px;">▶ Iniciar Actividad</button>
+  </div>
+</div>
+
+<!-- PANTALLA PRINCIPAL -->
+<div class="contenedor" id="pantallaMain" style="display:none;">
+
+  <!-- GRUPO + ROLES -->
+  <div class="tarjeta">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+      <div>
+        <div style="font-size:0.8rem; color:var(--gris); text-transform:uppercase;">Grupo</div>
+        <div style="font-size:1.8rem; font-weight:700;" id="mostrarGrupo">—</div>
+      </div>
+      <div class="tiempo-badge">⏱ Tiempo máximo: 10 minutos</div>
+    </div>
+    <h2>Roles del Equipo</h2>
+    <div class="roles-grid">
+      <div class="rol-item"><span class="emoji">💰</span><strong>Cajero</strong><span>Cuenta el dinero</span></div>
+      <div class="rol-item"><span class="emoji">⌨️</span><strong>Digitador</strong><span>Ingresa los datos</span></div>
+      <div class="rol-item"><span class="emoji">🔎</span><strong>Auditor</strong><span>Revisa comprobantes</span></div>
+      <div class="rol-item"><span class="emoji">📋</span><strong>Supervisor</strong><span>Controla el tiempo</span></div>
+      <div class="rol-item"><span class="emoji">📝</span><strong>Analista</strong><span>Redacta conclusión</span></div>
+    </div>
+  </div>
+
+  <!-- INSTRUCCIONES -->
+  <div class="tarjeta">
+    <h2>Instrucciones</h2>
+    <ul class="instrucciones-lista">
+      <li>Contar el dinero físico recibido</li>
+      <li>Registrar cada denominación en la tabla</li>
+      <li>Ingresar todos los comprobantes (ingresos y egresos)</li>
+      <li>Comparar el efectivo físico con el saldo esperado</li>
+      <li>Detectar si existe sobrante, faltante o caja cuadrada</li>
+      <li>Completar el checklist de control interno</li>
+      <li>Redactar las conclusiones del grupo y generar el informe</li>
+    </ul>
+  </div>
+
+  <!-- SALDO INICIAL -->
+  <div class="tarjeta">
+    <h2>Saldo Inicial de Caja</h2>
+    <div class="saldo-fila">
+      <label for="saldoInicial">$ Saldo inicial:</label>
+      <input type="number" id="saldoInicial" min="0" step="0.01" value="0" oninput="calcularTodo()" style="max-width:180px;">
+    </div>
+  </div>
+
+  <!-- DENOMINACIONES -->
+  <div class="tarjeta">
+    <h2>Conteo de Denominaciones</h2>
+    <table class="denom-tabla">
+      <thead>
+        <tr>
+          <th>Denominación</th>
+          <th>Cantidad</th>
+          <th>Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="denom-separador"><td colspan="3">— BILLETES —</td></tr>
+        <tr><td>$ 100.00</td><td><input type="number" class="denom-qty" data-val="100" min="0" value="0" oninput="calcularTodo()"></td><td class="sub-denom" id="sub_100">$ 0.00</td></tr>
+        <tr><td>$ 50.00</td><td><input type="number" class="denom-qty" data-val="50" min="0" value="0" oninput="calcularTodo()"></td><td class="sub-denom" id="sub_50">$ 0.00</td></tr>
+        <tr><td>$ 20.00</td><td><input type="number" class="denom-qty" data-val="20" min="0" value="0" oninput="calcularTodo()"></td><td class="sub-denom" id="sub_20">$ 0.00</td></tr>
+        <tr><td>$ 10.00</td><td><input type="number" class="denom-qty" data-val="10" min="0" value="0" oninput="calcularTodo()"></td><td class="sub-denom" id="sub_10">$ 0.00</td></tr>
+        <tr><td>$ 5.00</td><td><input type="number" class="denom-qty" data-val="5" min="0" value="0" oninput="calcularTodo()"></td><td class="sub-denom" id="sub_5">$ 0.00</td></tr>
+        <tr><td>$ 1.00</td><td><input type="number" class="denom-qty" data-val="1" min="0" value="0" oninput="calcularTodo()"></td><td class="sub-denom" id="sub_1b">$ 0.00</td></tr>
+        <tr class="denom-separador"><td colspan="3">— MONEDAS —</td></tr>
+        <tr><td>$ 1.00</td><td><input type="number" class="denom-qty" data-val="1" data-id="m1" min="0" value="0" oninput="calcularTodo()"></td><td class="sub-denom" id="sub_m1">$ 0.00</td></tr>
+        <tr><td>$ 0.50</td><td><input type="number" class="denom-qty" data-val="0.50" min="0" value="0" oninput="calcularTodo()"></td><td class="sub-denom" id="sub_050">$ 0.00</td></tr>
+        <tr><td>$ 0.25</td><td><input type="number" class="denom-qty" data-val="0.25" min="0" value="0" oninput="calcularTodo()"></td><td class="sub-denom" id="sub_025">$ 0.00</td></tr>
+        <tr><td>$ 0.10</td><td><input type="number" class="denom-qty" data-val="0.10" min="0" value="0" oninput="calcularTodo()"></td><td class="sub-denom" id="sub_010">$ 0.00</td></tr>
+        <tr><td>$ 0.05</td><td><input type="number" class="denom-qty" data-val="0.05" min="0" value="0" oninput="calcularTodo()"></td><td class="sub-denom" id="sub_005">$ 0.00</td></tr>
+        <tr><td>$ 0.01</td><td><input type="number" class="denom-qty" data-val="0.01" min="0" value="0" oninput="calcularTodo()"></td><td class="sub-denom" id="sub_001">$ 0.00</td></tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2"><strong>TOTAL EFECTIVO FÍSICO</strong></td>
+          <td id="totalEfectivo" style="text-align:right; font-size:1.1rem; color:#0f172a;">$ 0.00</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- COMPROBANTES -->
+  <div class="tarjeta">
+    <h2>Registro de Comprobantes</h2>
+    <table class="comp-tabla" id="tablaComprobantes">
+      <thead>
+        <tr>
+          <th>Concepto</th>
+          <th>Tipo</th>
+          <th>Valor ($)</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="cuerpoComprobantes"></tbody>
+    </table>
+    <button class="btn btn-azul btn-sm" onclick="agregarComprobante()" style="margin-top:10px;">+ Agregar comprobante</button>
+    <div class="totales-comp">
+      <div class="total-comp-item"><div class="etq">Total Ingresos</div><div class="val val-ingreso" id="totalIngresos">$ 0.00</div></div>
+      <div class="total-comp-item"><div class="etq">Total Egresos</div><div class="val val-egreso" id="totalEgresos">$ 0.00</div></div>
+    </div>
+  </div>
+
+  <!-- RESULTADO ARQUEO -->
+  <div class="tarjeta">
+    <h2>Resultado del Arqueo</h2>
+    <div class="resumen-grid">
+      <div class="resumen-item"><div class="etiqueta">Efectivo físico</div><div class="valor" id="r_efectivo">$ 0.00</div></div>
+      <div class="resumen-item"><div class="etiqueta">Saldo esperado</div><div class="valor" id="r_esperado">$ 0.00</div></div>
+    </div>
+    <div class="resultado-arqueo cuadrada" id="resultadoArqueo">
+      <span class="icono-resultado">✅</span>
+      <div class="texto-resultado">CAJA CUADRADA</div>
+      <div class="diferencia">Diferencia: $ 0.00</div>
+    </div>
+  </div>
+
+  <!-- CHECKLIST -->
+  <div class="tarjeta">
+    <h2>Checklist de Control Interno</h2>
+    <div id="checklistArea">
+      <div class="check-item">
+        <span class="check-pregunta">¿Existe un responsable de caja identificado?</span>
+        <div class="check-opciones">
+          <label><input type="radio" name="c1" value="Sí"> Sí</label>
+          <label><input type="radio" name="c1" value="No"> No</label>
+          <label><input type="radio" name="c1" value="Parcialmente"> Parcialmente</label>
+        </div>
+      </div>
+      <div class="check-item">
+        <span class="check-pregunta">¿Los comprobantes están numerados correctamente?</span>
+        <div class="check-opciones">
+          <label><input type="radio" name="c2" value="Sí"> Sí</label>
+          <label><input type="radio" name="c2" value="No"> No</label>
+          <label><input type="radio" name="c2" value="Parcialmente"> Parcialmente</label>
+        </div>
+      </div>
+      <div class="check-item">
+        <span class="check-pregunta">¿Los pagos cuentan con respaldo documental?</span>
+        <div class="check-opciones">
+          <label><input type="radio" name="c3" value="Sí"> Sí</label>
+          <label><input type="radio" name="c3" value="No"> No</label>
+          <label><input type="radio" name="c3" value="Parcialmente"> Parcialmente</label>
+        </div>
+      </div>
+      <div class="check-item">
+        <span class="check-pregunta">¿Los egresos cuentan con autorización?</span>
+        <div class="check-opciones">
+          <label><input type="radio" name="c4" value="Sí"> Sí</label>
+          <label><input type="radio" name="c4" value="No"> No</label>
+          <label><input type="radio" name="c4" value="Parcialmente"> Parcialmente</label>
+        </div>
+      </div>
+      <div class="check-item">
+        <span class="check-pregunta">¿Existe separación de funciones entre quien autoriza y quien paga?</span>
+        <div class="check-opciones">
+          <label><input type="radio" name="c5" value="Sí"> Sí</label>
+          <label><input type="radio" name="c5" value="No"> No</label>
+          <label><input type="radio" name="c5" value="Parcialmente"> Parcialmente</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONCLUSIÓN -->
+  <div class="tarjeta">
+    <h2>Conclusiones del Grupo</h2>
+    <label for="conclusion" style="color:var(--gris); font-weight:normal; font-size:0.88rem; margin-bottom:6px;">Escriban las conclusiones del Analista sobre los hallazgos del arqueo:</label>
+    <textarea id="conclusion" rows="4" placeholder="Ej: La caja presentó un faltante de $5.00 debido a que no se registró un egreso por compra de materiales. Se recomienda..."></textarea>
+  </div>
+
+  <!-- BOTÓN GENERAR INFORME -->
+  <div style="text-align:center; margin-bottom:18px;">
+    <button class="btn btn-primario" onclick="generarInforme()" style="padding:13px 36px; font-size:1rem;">📄 Generar Informe Final</button>
+  </div>
+
+  <!-- INFORME FINAL -->
+  <div id="informe">
+    <div class="tarjeta">
+      <div class="informe-contenido" id="contenidoInforme">
+        <div class="informe-encabezado">
+          <h2>🔍 Operación Caja Bajo Sospecha</h2>
+          <p>Informe de Arqueo de Caja</p>
+          <div style="font-size:1.1rem; font-weight:700; margin-top:6px;" id="inf_grupo"></div>
+        </div>
+
+        <h3>1. Resumen de Efectivo</h3>
+        <div class="informe-fila"><span>Saldo inicial de caja</span><span class="informe-valor" id="inf_saldoInicial"></span></div>
+        <div class="informe-fila"><span>Total efectivo físico contado</span><span class="informe-valor" id="inf_efectivo"></span></div>
+        <div class="informe-fila"><span>Total ingresos registrados</span><span class="informe-valor" id="inf_ingresos"></span></div>
+        <div class="informe-fila"><span>Total egresos registrados</span><span class="informe-valor" id="inf_egresos"></span></div>
+        <div class="informe-fila"><span>Saldo esperado</span><span class="informe-valor" id="inf_esperado"></span></div>
+
+        <h3>2. Resultado del Arqueo</h3>
+        <div class="informe-fila"><span>Diferencia encontrada</span><span class="informe-valor" id="inf_diferencia"></span></div>
+        <div class="informe-fila"><span>Estado de la caja</span><span class="informe-valor" id="inf_estado"></span></div>
+
+        <h3>3. Control Interno</h3>
+        <div id="inf_checklist"></div>
+
+        <h3>4. Conclusiones del Grupo</h3>
+        <div class="conclusion-box" id="inf_conclusion"></div>
+      </div>
+      <div class="botones-finales">
+        <button class="btn btn-primario" onclick="window.print()">🖨️ Imprimir Informe</button>
+        <button class="btn btn-gris" onclick="reiniciar()">↺ Reiniciar Actividad</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- fin pantallaMain -->
+
+<script>
+  // Mapa para IDs de subtotales según posición en tabla
+  const denomIds = [
+    'sub_100','sub_50','sub_20','sub_10','sub_5','sub_1b',
+    'sub_m1','sub_050','sub_025','sub_010','sub_005','sub_001'
+  ];
+
+  function num(v) {
+    const n = parseFloat(v);
+    return isNaN(n) || n < 0 ? 0 : n;
+  }
+
+  function fmt(v) {
+    return '$ ' + num(v).toFixed(2);
+  }
+
+  function iniciarActividad() {
+    const g = document.getElementById('numGrupo').value.trim();
+    if (!g || num(g) < 1) {
+      alert('Por favor ingrese el número de grupo.');
+      return;
+    }
+    document.getElementById('mostrarGrupo').textContent = 'Grupo ' + g;
+    document.getElementById('pantallaInicio').style.display = 'none';
+    document.getElementById('pantallaMain').style.display = 'block';
+    calcularTodo();
+  }
+
+  function calcularTodo() {
+    // Denominaciones
+    const filas = document.querySelectorAll('.denom-qty');
+    let totalEfectivo = 0;
+    filas.forEach(function(inp, i) {
+      const qty = num(inp.value);
+      const val = parseFloat(inp.dataset.val) || 0;
+      const sub = qty * val;
+      totalEfectivo += sub;
+      const el = document.getElementById(denomIds[i]);
+      if (el) el.textContent = fmt(sub);
+    });
+    document.getElementById('totalEfectivo').textContent = fmt(totalEfectivo);
+
+    // Comprobantes
+    let totalIng = 0, totalEgr = 0;
+    document.querySelectorAll('.comp-fila').forEach(function(fila) {
+      const tipo = fila.querySelector('.comp-tipo').value;
+      const val = num(fila.querySelector('.comp-val').value);
+      if (tipo === 'ingreso') totalIng += val;
+      else totalEgr += val;
+    });
+    document.getElementById('totalIngresos').textContent = fmt(totalIng);
+    document.getElementById('totalEgresos').textContent = fmt(totalEgr);
+
+    // Saldo esperado
+    const saldoInicial = num(document.getElementById('saldoInicial').value);
+    const saldoEsperado = saldoInicial + totalIng - totalEgr;
+
+    // Resumen
+    document.getElementById('r_efectivo').textContent = fmt(totalEfectivo);
+    document.getElementById('r_esperado').textContent = fmt(saldoEsperado);
+
+    // Resultado
+    const diff = totalEfectivo - saldoEsperado;
+    const el = document.getElementById('resultadoArqueo');
+    el.className = 'resultado-arqueo';
+    if (Math.abs(diff) < 0.001) {
+      el.classList.add('cuadrada');
+      el.innerHTML = '<span class="icono-resultado">✅</span><div class="texto-resultado">CAJA CUADRADA</div><div class="diferencia">Diferencia: $ 0.00</div>';
+    } else if (diff > 0) {
+      el.classList.add('sobrante');
+      el.innerHTML = '<span class="icono-resultado">⚠️</span><div class="texto-resultado">SOBRANTE DE CAJA</div><div class="diferencia">Diferencia: +' + diff.toFixed(2) + '</div>';
+    } else {
+      el.classList.add('faltante');
+      el.innerHTML = '<span class="icono-resultado">🚨</span><div class="texto-resultado">FALTANTE DE CAJA</div><div class="diferencia">Diferencia: ' + diff.toFixed(2) + '</div>';
+    }
+  }
+
+  function agregarComprobante() {
+    const tbody = document.getElementById('cuerpoComprobantes');
+    const tr = document.createElement('tr');
+    tr.className = 'comp-fila';
+    tr.innerHTML = '<td><input type="text" placeholder="Concepto..." style="min-width:120px;"></td>' +
+      '<td><select class="comp-tipo" onchange="calcularTodo()">' +
+      '<option value="ingreso">Ingreso</option>' +
+      '<option value="egreso">Egreso</option>' +
+      '</select></td>' +
+      '<td><input type="number" class="comp-val" min="0" step="0.01" value="0" oninput="calcularTodo()" style="max-width:100px;"></td>' +
+      '<td><button class="btn btn-rojo btn-sm" onclick="eliminarFila(this)">✕</button></td>';
+    tbody.appendChild(tr);
+    calcularTodo();
+  }
+
+  function eliminarFila(btn) {
+    btn.closest('tr').remove();
+    calcularTodo();
+  }
+
+  function getChecklist() {
+    const preguntas = [
+      '¿Existe responsable de caja?',
+      '¿Comprobantes numerados?',
+      '¿Pagos con respaldo?',
+      '¿Autorización para egresos?',
+      '¿Separación de funciones?'
+    ];
+    const res = [];
+    for (let i = 1; i <= 5; i++) {
+      const r = document.querySelector('input[name="c' + i + '"]:checked');
+      res.push({ pregunta: preguntas[i-1], respuesta: r ? r.value : 'Sin respuesta' });
+    }
+    return res;
+  }
+
+  function generarInforme() {
+    const grupo = document.getElementById('mostrarGrupo').textContent;
+    const efectivo = num(document.getElementById('totalEfectivo').textContent.replace('$',''));
+    const ingresos = num(document.getElementById('totalIngresos').textContent.replace('$',''));
+    const egresos = num(document.getElementById('totalEgresos').textContent.replace('$',''));
+    const saldoIni = num(document.getElementById('saldoInicial').value);
+    const esperado = saldoIni + ingresos - egresos;
+    const diff = efectivo - esperado;
+    const estado = Math.abs(diff) < 0.001 ? 'CAJA CUADRADA' : (diff > 0 ? 'SOBRANTE' : 'FALTANTE');
+    const conclusion = document.getElementById('conclusion').value.trim() || 'Sin conclusiones registradas.';
+
+    document.getElementById('inf_grupo').textContent = grupo;
+    document.getElementById('inf_saldoInicial').textContent = fmt(saldoIni);
+    document.getElementById('inf_efectivo').textContent = fmt(efectivo);
+    document.getElementById('inf_ingresos').textContent = fmt(ingresos);
+    document.getElementById('inf_egresos').textContent = fmt(egresos);
+    document.getElementById('inf_esperado').textContent = fmt(esperado);
+    document.getElementById('inf_diferencia').textContent = (diff >= 0 ? '+' : '') + diff.toFixed(2);
+    document.getElementById('inf_estado').textContent = estado;
+    document.getElementById('inf_conclusion').textContent = conclusion;
+
+    const checks = getChecklist();
+    let htmlCheck = '';
+    checks.forEach(function(c) {
+      htmlCheck += '<div class="informe-fila"><span>' + c.pregunta + '</span><span class="informe-valor">' + c.respuesta + '</span></div>';
+    });
+    document.getElementById('inf_checklist').innerHTML = htmlCheck;
+
+    const inf = document.getElementById('informe');
+    inf.classList.add('visible');
+    inf.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function reiniciar() {
+    if (confirm('¿Desea reiniciar la actividad? Se perderán todos los datos ingresados.')) {
+      location.reload();
+    }
+  }
+</script>
+</body>
+</html>
